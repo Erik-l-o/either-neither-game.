@@ -12,6 +12,7 @@
       --accent-hover: #0284c7;
       --success: #22c55e;
       --error: #ef4444;
+      --warning: #f59e0b;
       --gold: #fbbf24;
       --silver: #cbd5e1;
       --bronze: #d97706;
@@ -50,7 +51,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       padding-bottom: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       flex-wrap: wrap;
@@ -68,9 +69,56 @@
 
     .stats {
       display: flex;
+      align-items: center;
       gap: 14px;
       font-weight: 600;
       font-size: 0.95rem;
+    }
+
+    .timer-badge {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      transition: all 0.2s;
+    }
+
+    .timer-badge.warning {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    .timer-badge.danger {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border-color: var(--error);
+      animation: pulse 0.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Barra de tiempo visual */
+    .timer-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 1s linear, background-color 0.3s;
     }
 
     h1 {
@@ -301,7 +349,7 @@
     <!-- PANTALLA DE INICIO -->
     <div id="start-screen">
       <h1>Either / Neither: Desafío Gramatical</h1>
-      <p>Pon a prueba tu dominio de <strong>either</strong>, <strong>neither</strong>, <strong>either... or</strong> y <strong>neither... nor</strong> con 15 preguntas aleatorias en cada ronda.</p>
+      <p>Pon a prueba tu dominio de <strong>either</strong>, <strong>neither</strong>, <strong>either... or</strong> y <strong>neither... nor</strong>. Tienes <strong>20 segundos</strong> por pregunta.</p>
 
       <!-- TABLA TOP 3 VISIBLE AL ENTRAR -->
       <div class="leaderboard-box">
@@ -334,10 +382,15 @@
       <header>
         <span class="badge" id="progress-text">Pregunta 1 / 15</span>
         <div class="stats">
+          <span class="timer-badge" id="timer-text">⏱️ 20s</span>
           <span id="lives-text">❤️❤️❤️</span>
           <span id="score-text">Puntos: 0</span>
         </div>
       </header>
+
+      <div class="timer-bar-bg">
+        <div class="timer-bar-fill" id="timer-bar"></div>
+      </div>
 
       <div class="question-box">
         <div class="context-hint" id="question-type">Completa la oración</div>
@@ -375,7 +428,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL DE TU FIREBASE REALTIME DATABASE (sin la barra final /)
     // Ejemplo: "https://juego-ingles-default-rtdb.firebaseio.com"
-    const FIREBASE_URL = "https://juego-ingles-erik-default-rtdb.firebaseio.com";
+    const FIREBASE_URL = "https://TU-PROYECTO-default-rtdb.firebaseio.com";
     // =========================================================================
 
     const questions = [
@@ -557,198 +610,6 @@
     ];
 
     const QUESTIONS_PER_GAME = 15;
-    let shuffledQuestions = [];
-    let currentIndex = 0;
-    let score = 0;
-    let lives = 3;
-    let playerName = "Anónimo";
-    let startTime = 0;
+    const TIME_PER_QUESTION = 20;
 
-    // Cargar Top 3 al abrir la página
-    window.addEventListener("DOMContentLoaded", () => {
-      loadLeaderboard("start-leaderboard");
-    });
-
-    async function loadLeaderboard(elementId) {
-      const listEl = document.getElementById(elementId);
-      if (FIREBASE_URL.includes("TU-PROYECTO")) {
-        listEl.innerHTML = `<li class="leaderboard-item">⚠️ Falta pegar la URL de Firebase en el código</li>`;
-        return;
-      }
-
-      try {
-        const res = await fetch(`${FIREBASE_URL}/scores.json`);
-        const data = await res.json();
-
-        if (!data) {
-          listEl.innerHTML = `<li class="leaderboard-item">Aún no hay puntajes. ¡Sé el primero!</li>`;
-          return;
-        }
-
-        // Convertir objeto de Firebase a arreglo y ordenar por puntaje (desc) y tiempo (asc)
-        const scoresArray = Object.values(data).filter(entry => entry.score > 0);
-        scoresArray.sort((a, b) => {
-          if (b.score !== a.score) return b.score - a.score;
-          return (a.time || 999) - (b.time || 999);
-        });
-
-        const top3 = scoresArray.slice(0, 3);
-        const medals = ["🥇", "🥈", "🥉"];
-
-        listEl.innerHTML = top3.map((entry, idx) => `
-          <li class="leaderboard-item rank-${idx + 1}">
-            <span>${medals[idx]} ${escapeHtml(entry.name)}</span>
-            <span><strong>${entry.score} / ${QUESTIONS_PER_GAME}</strong> pts (${entry.time}s)</span>
-          </li>
-        `).join("");
-      } catch (err) {
-        listEl.innerHTML = `<li class="leaderboard-item">Error al cargar el ranking.</li>`;
-      }
-    }
-
-    async function saveScore(name, finalScore, elapsedSeconds) {
-      if (FIREBASE_URL.includes("TU-PROYECTO")) return;
-
-      try {
-        await fetch(`${FIREBASE_URL}/scores.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: name,
-            score: finalScore,
-            time: elapsedSeconds,
-            date: new Date().toISOString()
-          })
-        });
-        await loadLeaderboard("end-leaderboard");
-      } catch (err) {
-        console.error("No se pudo guardar el puntaje:", err);
-      }
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement("div");
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    function startGame() {
-      const inputVal = document.getElementById("player-name").value.trim();
-      if (!inputVal) {
-        alert("Por favor escribe tu nombre antes de comenzar para registrar tu puntaje.");
-        document.getElementById("player-name").focus();
-        return;
-      }
-      playerName = inputVal;
-      shuffledQuestions = [...questions].sort(() => Math.random() - 0.5).slice(0, QUESTIONS_PER_GAME);
-      currentIndex = 0;
-      score = 0;
-      lives = 3;
-      startTime = Date.now();
-
-      document.getElementById("start-screen").classList.add("hidden");
-      document.getElementById("end-screen").classList.add("hidden");
-      document.getElementById("game-screen").classList.remove("hidden");
-
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      const q = shuffledQuestions[currentIndex];
-      document.getElementById("progress-text").textContent = `Pregunta ${currentIndex + 1} / ${shuffledQuestions.length}`;
-      document.getElementById("lives-text").textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
-      document.getElementById("score-text").textContent = `Puntos: ${score}`;
-      document.getElementById("question-type").textContent = `Tema: ${q.type}`;
-      document.getElementById("sentence-text").textContent = q.sentence;
-
-      const feedbackBox = document.getElementById("feedback-box");
-      feedbackBox.className = "feedback-panel";
-      document.getElementById("next-btn").classList.add("hidden");
-
-      const optionsContainer = document.getElementById("options-container");
-      optionsContainer.innerHTML = "";
-
-      q.options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.className = "option-btn";
-        btn.textContent = opt;
-        btn.onclick = () => checkAnswer(opt, btn);
-        optionsContainer.appendChild(btn);
-      });
-    }
-
-    function checkAnswer(selected, btnElement) {
-      const q = shuffledQuestions[currentIndex];
-      const allButtons = document.querySelectorAll(".option-btn");
-      allButtons.forEach(b => b.disabled = true);
-
-      const feedbackBox = document.getElementById("feedback-box");
-      const feedbackTitle = document.getElementById("feedback-title");
-      const feedbackExp = document.getElementById("feedback-explanation");
-
-      if (selected === q.answer) {
-        score++;
-        btnElement.classList.add("correct");
-        feedbackBox.classList.add("show", "ok");
-        feedbackTitle.textContent = "✅ ¡Correcto!";
-      } else {
-        lives--;
-        btnElement.classList.add("wrong");
-        allButtons.forEach(b => {
-          if (b.textContent === q.answer) b.classList.add("correct");
-        });
-        feedbackBox.classList.add("show", "bad");
-        feedbackTitle.textContent = `❌ Incorrecto — La respuesta correcta es "${q.answer}"`;
-      }
-
-      document.getElementById("lives-text").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(3 - Math.max(0, lives));
-      document.getElementById("score-text").textContent = `Puntos: ${score}`;
-      feedbackExp.textContent = q.explanation;
-
-      const nextBtn = document.getElementById("next-btn");
-      nextBtn.classList.remove("hidden");
-      nextBtn.textContent = (lives <= 0 || currentIndex === shuffledQuestions.length - 1)
-        ? "Ver Resultados Finales"
-        : "Siguiente Pregunta →";
-    }
-
-    function nextQuestion() {
-      if (lives <= 0 || currentIndex >= shuffledQuestions.length - 1) {
-        showEndScreen();
-      } else {
-        currentIndex++;
-        renderQuestion();
-      }
-    }
-
-    async function showEndScreen() {
-      const elapsedSeconds = Math.round((Date.now() - startTime) / 1000);
-      document.getElementById("game-screen").classList.add("hidden");
-      document.getElementById("end-screen").classList.remove("hidden");
-
-      document.getElementById("final-score").textContent = `${score} / ${shuffledQuestions.length}`;
-      const title = document.getElementById("end-title");
-      const msg = document.getElementById("end-message");
-
-      if (lives <= 0) {
-        title.textContent = `💀 ¡Sin vidas, ${playerName}!`;
-        msg.textContent = `Lograste ${score} puntos en ${elapsedSeconds} segundos.`;
-      } else if (score === shuffledQuestions.length) {
-        title.textContent = `🏆 ¡Puntaje Perfecto, ${playerName}!`;
-        msg.textContent = `Completaste todo en ${elapsedSeconds} segundos sin errores.`;
-      } else {
-        title.textContent = `🎉 ¡Buen trabajo, ${playerName}!`;
-        msg.textContent = `Terminaste en ${elapsedSeconds} segundos.`;
-      }
-
-      await saveScore(playerName, score, elapsedSeconds);
-    }
-
-    function resetToStart() {
-      document.getElementById("end-screen").classList.add("hidden");
-      document.getElementById("start-screen").classList.remove("hidden");
-      loadLeaderboard("start-leaderboard");
-    }
-  </script>
-</body>
-</html>
+    let shuffl
