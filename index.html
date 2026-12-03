@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desafío Either / Neither - Top 3 Global</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --error: #ef4444;
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 680px;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    p {
+      line-height: 1.6;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    /* TOP 3 LEADERBOARD */
+    .leaderboard-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+
+    .leaderboard-box h3 {
+      color: var(--gold);
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .leaderboard-list {
+      list-style: none;
+    }
+
+    .leaderboard-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .leaderboard-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .rank-1 { border-left: 4px solid var(--gold); font-weight: 700; }
+    .rank-2 { border-left: 4px solid var(--silver); }
+    .rank-3 { border-left: 4px solid var(--bronze); }
+
+    .input-group {
+      margin: 16px 0;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #0f172a;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent);
+    }
+
+    .tips-box {
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid var(--accent);
+      padding: 14px;
+      border-radius: 8px;
+      margin: 14px 0;
+    }
+
+    .tips-box h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .tips-box ul {
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .tips-box li {
+      margin-bottom: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 14px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.1s, background 0.2s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .question-box {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .context-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .sentence {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 500px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      background: #334155;
+      color: var(--text);
+      border: 2px solid transparent;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #475569;
+      border-color: var(--accent);
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--success);
+      color: #86efac;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--error);
+      color: #fca5a5;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .feedback-panel {
+      display: none;
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .feedback-panel.show { display: block; }
+    .feedback-panel.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid var(--success); }
+    .feedback-panel.bad { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--error); }
+
+    .feedback-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 1.02rem;
+    }
+
+    .hidden { display: none; }
+
+    .score-big {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-align: center;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- PANTALLA DE INICIO -->
+    <div id="start-screen">
+      <h1>Either / Neither: Desafío Gramatical</h1>
+      <p>Pon a prueba tu dominio de <strong>either</strong>, <strong>neither</strong>, <strong>either... or</strong> y <strong>neither... nor</strong> con 15 preguntas aleatorias en cada ronda.</p>
+
+      <!-- TABLA TOP 3 VISIBLE AL ENTRAR -->
+      <div class="leaderboard-box">
+        <h3>🏆 Top 3 Mejores Puntajes</h3>
+        <ul class="leaderboard-list" id="start-leaderboard">
+          <li class="leaderboard-item">Cargando puntajes...</li>
+        </ul>
+      </div>
+
+      <div class="input-group">
+        <label for="player-name">Escribe tu nombre para entrar al ranking:</label>
+        <input type="text" id="player-name" placeholder="Ej. Erik López" maxlength="25" />
+      </div>
+
+      <div class="tips-box">
+        <h3>💡 Consejos rápidos antes de empezar</h3>
+        <ul>
+          <li><strong>Either:</strong> Dos opciones positivas (<em>"Take either bus"</em>) o al final de frases negativas para decir "tampoco" (<em>"I don't know either"</em>).</li>
+          <li><strong>Neither:</strong> Significado negativo por sí solo. <strong>Nunca</strong> lo uses con <em>not / don't</em> (evita la doble negación).</li>
+          <li><strong>Either... or:</strong> Opciones alternativas (<em>"Either you call or I will"</em>).</li>
+          <li><strong>Neither... nor:</strong> Niega ambas cosas (<em>"Neither Juan nor Pedro came"</em>).</li>
+        </ul>
+      </div>
+
+      <button class="btn-primary" onclick="startGame()">Comenzar Juego</button>
+    </div>
+
+    <!-- PANTALLA DE JUEGO -->
+    <div id="game-screen" class="hidden">
+      <header>
+        <span class="badge" id="progress-text">Pregunta 1 / 15</span>
+        <div class="stats">
+          <span id="lives-text">❤️❤️❤️</span>
+          <span id="score-text">Puntos: 0</span>
+        </div>
+      </header>
+
+      <div class="question-box">
+        <div class="context-hint" id="question-type">Completa la oración</div>
+        <div class="sentence" id="sentence-text"></div>
+      </div>
+
+      <div class="options-grid" id="options-container"></div>
+
+      <div class="feedback-panel" id="feedback-box">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div id="feedback-explanation"></div>
+      </div>
+
+      <button class="btn-primary hidden" id="next-btn" onclick="nextQuestion()">Siguiente Pregunta →</button>
+    </div>
+
+    <!-- PANTALLA FINAL -->
+    <div id="end-screen" class="hidden">
+      <h1 id="end-title">¡Juego Terminado!</h1>
+      <div class="score-big" id="final-score">0 / 15</div>
+      <p id="end-message" style="text-align: center;"></p>
+
+      <div class="leaderboard-box">
+        <h3>🏆 Top 3 Actualizado</h3>
+        <ul class="leaderboard-list" id="end-leaderboard">
+          <li class="leaderboard-item">Guardando tu puntaje...</li>
+        </ul>
+      </div>
+
+      <button class="btn-primary" onclick="resetToStart()">Volver al Inicio</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PEGA AQUÍ LA URL DE TU FIREBASE REALTIME DATABASE (sin la barra final /)
+    // Ejemplo: "https://juego-ingles-default-rtdb.firebaseio.com"
+    const FIREBASE_URL = "https://juego-ingles-erik-default-rtdb.firebaseio.com";
+    // =========================================================================
+
+    const questions = [
+      {
+        type: "Acuerdo en negativo",
+        sentence: "A: 'I don't like waking up early.' — B: 'Me _____.'",
+        options: ["either", "neither", "nor", "or"],
+        answer: "neither",
+        explanation: "Después de 'Me' se usa 'neither' ('Me neither' = Yo tampoco). Para usar 'either' tendrías que decir 'I don't either'."
+      },
+      {
+        type: "Par correlativo (opciones)",
+        sentence: "You can have _____ tea or coffee with your breakfast.",
+        options: ["neither", "either", "nor", "both"],
+        answer: "either",
+        explanation: "La palabra clave aquí es 'or' más adelante. La estructura correcta para dar dos alternativas es 'either... or' (o té o café)."
+      },
+      {
+        type: "Par correlativo (negación doble)",
+        sentence: "_____ my brother nor my sister knows how to drive.",
+        options: ["Either", "Neither", "Not", "Both"],
+        answer: "Neither",
+        explanation: "Como aparece 'nor' conectando las dos personas, debes abrir con 'Neither' ('Neither... nor' = Ni mi hermano ni mi hermana)."
+      },
+      {
+        type: "Trampa de doble negación",
+        sentence: "I haven't seen that movie _____.",
+        options: ["neither", "either", "nor", "neither one"],
+        answer: "either",
+        explanation: "¡Cuidado! El verbo ya está en negativo ('haven't'). En inglés no se usa doble negación, por eso al final va 'either' y no 'neither'."
+      },
+      {
+        type: "Elección entre dos",
+        sentence: "There are two shirts on the bed, and you can wear _____ of them.",
+        options: ["either", "neither", "nor", "none"],
+        answer: "either",
+        explanation: "'Either of them' significa 'cualquiera de las dos' en un contexto afirmativo donde tienes libertad de elegir."
+      },
+      {
+        type: "Verbo en afirmativo",
+        sentence: "_____ of the two answers is correct. Try again!",
+        options: ["Either", "Neither", "Not either", "Nor"],
+        answer: "Neither",
+        explanation: "El contexto pide intentar de nuevo porque ninguna de las dos respuestas es correcta. 'Neither' niega ambas sin necesitar 'not'."
+      },
+      {
+        type: "Respuesta corta con auxiliar",
+        sentence: "A: 'I didn't understand the homework.' — B: '_____ did I.'",
+        options: ["Either", "Neither", "So", "Too"],
+        answer: "Neither",
+        explanation: "Para coincidir con una oración negativa usando inversión de auxiliar, la fórmula fija es 'Neither + auxiliar + sujeto' ('Neither did I')."
+      },
+      {
+        type: "Conectores negativos",
+        sentence: "He speaks neither English _____ French.",
+        options: ["or", "nor", "either", "and"],
+        answer: "nor",
+        explanation: "Cuando la primera parte usa 'neither', el segundo elemento siempre se conecta con 'nor' (ni inglés ni francés)."
+      },
+      {
+        type: "Dos posibilidades",
+        sentence: "We can _____ go to the cinema today or stay home and play.",
+        options: ["neither", "either", "nor", "both"],
+        answer: "either",
+        explanation: "Al presentar dos planes alternativos unidos por 'or', el conector inicial debe ser 'either'."
+      },
+      {
+        type: "Acuerdo negativo largo",
+        sentence: "She doesn't eat meat, and her husband doesn't _____.",
+        options: ["neither", "either", "nor", "too"],
+        answer: "either",
+        explanation: "Como la segunda cláusula ya tiene el auxiliar negativo 'doesn't', debes cerrar con 'either' para evitar una doble negación."
+      },
+      {
+        type: "Singular con Neither",
+        sentence: "_____ restaurant is open right now; both are closed.",
+        options: ["Either", "Neither", "Nor", "Or"],
+        answer: "Neither",
+        explanation: "Si ambos están cerrados, 'ningún' restaurante está abierto. Además, 'neither' va seguido de sustantivo y verbo en singular ('is')."
+      },
+      {
+        type: "Decisiones",
+        sentence: "I don't care which restaurant we go to. _____ is fine with me.",
+        options: ["Neither", "Either", "Nor", "None"],
+        answer: "Either",
+        explanation: "Si no te importa a cuál ir, significa que 'cualquiera de los dos' ('Either') está bien para ti."
+      },
+      {
+        type: "Concordancia con sujeto plural",
+        sentence: "Neither the teacher nor the students _____ ready for the surprise exam.",
+        options: ["was", "were", "is", "has been"],
+        answer: "were",
+        explanation: "En 'neither... nor', el verbo concuerda con el sujeto más cercano ('the students', plural), por eso se usa 'were'."
+      },
+      {
+        type: "Respuesta corta con 'can'",
+        sentence: "A: 'I can't swim very well.' — B: '_____ can I.'",
+        options: ["Either", "Neither", "So", "Nor"],
+        answer: "Neither",
+        explanation: "Para coincidir con un verbo modal negativo ('can't'), usa 'Neither + modal + sujeto' ('Neither can I')."
+      },
+      {
+        type: "Opciones en pregunta",
+        sentence: "Would you like _____ pizza or tacos for dinner tonight?",
+        options: ["neither", "either", "nor", "none"],
+        answer: "either",
+        explanation: "Cuando ofreces dos opciones positivas conectadas por 'or', el par correcto siempre es 'either... or'."
+      },
+      {
+        type: "Acuerdo en presente perfecto",
+        sentence: "A: 'Maria hasn't finished her project.' — B: 'Carlos hasn't _____.'",
+        options: ["neither", "either", "nor", "too"],
+        answer: "either",
+        explanation: "Como la frase de Carlos ya tiene el auxiliar negativo 'hasn't', se cierra con 'either' para evitar doble negación."
+      },
+      {
+        type: "Negación de dos acciones",
+        sentence: "He _____ called nor sent a message to explain why he was late.",
+        options: ["either", "neither", "not", "or"],
+        answer: "neither",
+        explanation: "Como aparece 'nor' conectando las dos acciones ('called' y 'sent'), debes abrir con 'neither'."
+      },
+      {
+        type: "Pronombre indefinido",
+        sentence: "I invited both Ana and Luis, but _____ of them could come.",
+        options: ["either", "neither", "nor", "or"],
+        answer: "neither",
+        explanation: "El conector 'but' indica contraste: invitaste a ambos, pero 'ninguno de los dos' ('neither of them') pudo venir."
+      },
+      {
+        type: "Concordancia con sujeto singular",
+        sentence: "Either my parents or my sister _____ going to pick me up.",
+        options: ["are", "is", "were", "have"],
+        answer: "is",
+        explanation: "En 'either... or', el verbo concuerda con el segundo sujeto ('my sister', singular), por lo que corresponde 'is'."
+      },
+      {
+        type: "Respuesta corta en futuro",
+        sentence: "A: 'I won't go to the party tomorrow.' — B: '_____ will I.'",
+        options: ["Either", "Neither", "So", "Not"],
+        answer: "Neither",
+        explanation: "Ante el negativo 'won't' (will not), el acuerdo corto invertido se forma con 'Neither will I'."
+      },
+      {
+        type: "Ubicación en ambos lados",
+        sentence: "There were tall trees on _____ side of the road.",
+        options: ["neither", "either", "nor", "both"],
+        answer: "either",
+        explanation: "'On either side' es una expresión común en inglés que significa 'en cualquiera de los dos lados / a ambos lados' (seguido de sustantivo singular)."
+      },
+      {
+        type: "Doble negación evitada",
+        sentence: "We don't have _____ time or money to travel this month.",
+        options: ["neither", "either", "nor", "none"],
+        answer: "either",
+        explanation: "Observa dos pistas: la oración ya empieza con negativo ('don't have') y usa 'or', así que debes usar 'either'."
+      },
+      {
+        type: "Conector obligatorio con Neither",
+        sentence: "Neither the blue jacket _____ the black one fits me.",
+        options: ["or", "nor", "either", "and"],
+        answer: "nor",
+        explanation: "Siempre que la oración comience con 'Neither' comparando dos elementos, el segundo conector debe ser 'nor'."
+      },
+      {
+        type: "Acuerdo negativo con 'to be'",
+        sentence: "A: 'I'm not hungry right now.' — B: '_____ am I.'",
+        options: ["Either", "Neither", "So", "Me either"],
+        answer: "Neither",
+        explanation: "Con el verbo 'to be' en negativo ('I'm not'), la respuesta corta formal es 'Neither am I'."
+      },
+      {
+        type: "Elección negativa",
+        sentence: "Which of these two phones do you prefer? — Honestly, I like _____.",
+        options: ["either", "neither", "nor", "or"],
+        answer: "neither",
+        explanation: "Como el verbo 'like' está en afirmativo, para decir que no te gusta ninguno de los dos usas 'neither'."
+      }
+    ];
+
+    const QUESTIONS_PER_GAME = 15;
+    let shuffledQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let lives = 3;
+    let playerName = "Anónimo";
+    let startTime = 0;
+
+    // Cargar Top 3 al abrir la página
+    window.addEventListener("DOMContentLoaded", () => {
+      loadLeaderboard("start-leaderboard");
+    });
+
+    async function loadLeaderboard(elementId) {
+      const listEl = document.getElementById(elementId);
+      if (FIREBASE_URL.includes("TU-PROYECTO")) {
+        listEl.innerHTML = `<li class="leaderboard-item">⚠️ Falta pegar la URL de Firebase en el código</li>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${FIREBASE_URL}/scores.json`);
+        const data = await res.json();
+
+        if (!data) {
+          listEl.innerHTML = `<li class="leaderboard-item">Aún no hay puntajes. ¡Sé el primero!</li>`;
+          return;
+        }
+
+        // Convertir objeto de Firebase a arreglo y ordenar por puntaje (desc) y tiempo (asc)
+        const scoresArray = Object.values(data).filter(entry => entry.score > 0);
+        scoresArray.sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return (a.time || 999) - (b.time || 999);
+        });
+
+        const top3 = scoresArray.slice(0, 3);
+        const medals = ["🥇", "🥈", "🥉"];
+
+        listEl.innerHTML = top3.map((entry, idx) => `
+          <li class="leaderboard-item rank-${idx + 1}">
+            <span>${medals[idx]} ${escapeHtml(entry.name)}</span>
+            <span><strong>${entry.score} / ${QUESTIONS_PER_GAME}</strong> pts (${entry.time}s)</span>
+          </li>
+        `).join("");
+      } catch (err) {
+        listEl.innerHTML = `<li class="leaderboard-item">Error al cargar el ranking.</li>`;
+      }
+    }
+
+    async function saveScore(name, finalScore, elapsedSeconds) {
+      if (FIREBASE_URL.includes("TU-PROYECTO")) return;
+
+      try {
+        await fetch(`${FIREBASE_URL}/scores.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name,
+            score: finalScore,
+            time: elapsedSeconds,
+            date: new Date().toISOString()
+          })
+        });
+        await loadLeaderboard("end-leaderboard");
+      } catch (err) {
+        console.error("No se pudo guardar el puntaje:", err);
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function startGame() {
+      const inputVal = document.getElementById("player-name").value.trim();
+      if (!inputVal) {
+        alert("Por favor escribe tu nombre antes de comenzar para registrar tu puntaje.");
+        document.getElementById("player-name").focus();
+        return;
+      }
+      playerName = inputVal;
+      shuffledQuestions = [...questions].sort(() => Math.random() - 0.5).slice(0, QUESTIONS_PER_GAME);
+      currentIndex = 0;
+      score = 0;
+      lives = 3;
+      startTime = Date.now();
+
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = shuffledQuestions[currentIndex];
+      document.getElementById("progress-text").textContent = `Pregunta ${currentIndex + 1} / ${shuffledQuestions.length}`;
+      document.getElementById("lives-text").textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+      document.getElementById("score-text").textContent = `Puntos: ${score}`;
+      document.getElementById("question-type").textContent = `Tema: ${q.type}`;
+      document.getElementById("sentence-text").textContent = q.sentence;
+
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.className = "feedback-panel";
+      document.getElementById("next-btn").classList.add("hidden");
+
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt, btn);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, btnElement) {
+      const q = shuffledQuestions[currentIndex];
+      const allButtons = document.querySelectorAll(".option-btn");
+      allButtons.forEach(b => b.disabled = true);
+
+      const feedbackBox = document.getElementById("feedback-box");
+      const feedbackTitle = document.getElementById("feedback-title");
+      const feedbackExp = document.getElementById("feedback-explanation");
+
+      if (selected === q.answer) {
+        score++;
+        btnElement.classList.add("correct");
+        feedbackBox.classList.add("show", "ok");
+        feedbackTitle.textContent = "✅ ¡Correcto!";
+      } else {
+        lives--;
+        btnElement.classList.add("wrong");
+        allButtons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("correct");
+        });
+        feedbackBox.classList.add("show", "bad");
+        feedbackTitle.textContent = `❌ Incorrecto — La respuesta correcta es "${q.answer}"`;
+      }
+
+      document.getElementById("lives-text").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(3 - Math.max(0, lives));
+      document.getElementById("score-text").textContent = `Puntos: ${score}`;
+      feedbackExp.textContent = q.explanation;
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = (lives <= 0 || currentIndex === shuffledQuestions.length - 1)
+        ? "Ver Resultados Finales"
+        : "Siguiente Pregunta →";
+    }
+
+    function nextQuestion() {
+      if (lives <= 0 || currentIndex >= shuffledQuestions.length - 1) {
+        showEndScreen();
+      } else {
+        currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    async function showEndScreen() {
+      const elapsedSeconds = Math.round((Date.now() - startTime) / 1000);
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.remove("hidden");
+
+      document.getElementById("final-score").textContent = `${score} / ${shuffledQuestions.length}`;
+      const title = document.getElementById("end-title");
+      const msg = document.getElementById("end-message");
+
+      if (lives <= 0) {
+        title.textContent = `💀 ¡Sin vidas, ${playerName}!`;
+        msg.textContent = `Lograste ${score} puntos en ${elapsedSeconds} segundos.`;
+      } else if (score === shuffledQuestions.length) {
+        title.textContent = `🏆 ¡Puntaje Perfecto, ${playerName}!`;
+        msg.textContent = `Completaste todo en ${elapsedSeconds} segundos sin errores.`;
+      } else {
+        title.textContent = `🎉 ¡Buen trabajo, ${playerName}!`;
+        msg.textContent = `Terminaste en ${elapsedSeconds} segundos.`;
+      }
+
+      await saveScore(playerName, score, elapsedSeconds);
+    }
+
+    function resetToStart() {
+      document.getElementById("end-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+      loadLeaderboard("start-leaderboard");
+    }
+  </script>
+</body>
+</html>
