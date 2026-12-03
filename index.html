@@ -118,7 +118,7 @@
       height: 100%;
       width: 100%;
       background: var(--accent);
-      transition: width 1s linear, background-color 0.3s;
+      transition: width 0.2s linear, background-color 0.3s;
     }
 
     h1 {
@@ -612,4 +612,269 @@
     const QUESTIONS_PER_GAME = 15;
     const TIME_PER_QUESTION = 20;
 
-    let shuffl
+    let shuffledQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let lives = 3;
+    let playerName = "Anónimo";
+    let startTime = 0;
+
+    // Contador de tiempo por pregunta
+    let timerId = null;
+    let deadline = 0;
+    let answered = false;
+
+    // Cargar Top 3 al abrir la página
+    window.addEventListener("DOMContentLoaded", () => {
+      loadLeaderboard("start-leaderboard");
+    });
+
+    async function loadLeaderboard(elementId) {
+      const listEl = document.getElementById(elementId);
+      if (FIREBASE_URL.includes("TU-PROYECTO")) {
+        listEl.innerHTML = `<li class="leaderboard-item">⚠️ Falta pegar la URL de Firebase en el código</li>`;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${FIREBASE_URL}/scores.json`);
+        const data = await res.json();
+
+        if (!data) {
+          listEl.innerHTML = `<li class="leaderboard-item">Aún no hay puntajes. ¡Sé el primero!</li>`;
+          return;
+        }
+
+        // Convertir objeto de Firebase a arreglo y ordenar por puntaje (desc) y tiempo (asc)
+        const scoresArray = Object.values(data).filter(entry => entry.score > 0);
+        scoresArray.sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          return (a.time || 999) - (b.time || 999);
+        });
+
+        const top3 = scoresArray.slice(0, 3);
+        const medals = ["🥇", "🥈", "🥉"];
+
+        listEl.innerHTML = top3.map((entry, idx) => `
+          <li class="leaderboard-item rank-${idx + 1}">
+            <span>${medals[idx]} ${escapeHtml(entry.name)}</span>
+            <span><strong>${entry.score} / ${QUESTIONS_PER_GAME}</strong> pts (${entry.time}s)</span>
+          </li>
+        `).join("");
+      } catch (err) {
+        listEl.innerHTML = `<li class="leaderboard-item">Error al cargar el ranking.</li>`;
+      }
+    }
+
+    async function saveScore(name, finalScore, elapsedSeconds) {
+      if (FIREBASE_URL.includes("TU-PROYECTO")) return;
+
+      try {
+        await fetch(`${FIREBASE_URL}/scores.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name,
+            score: finalScore,
+            time: elapsedSeconds,
+            date: new Date().toISOString()
+          })
+        });
+        await loadLeaderboard("end-leaderboard");
+      } catch (err) {
+        console.error("No se pudo guardar el puntaje:", err);
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function startGame() {
+      const inputVal = document.getElementById("player-name").value.trim();
+      if (!inputVal) {
+        alert("Por favor escribe tu nombre antes de comenzar para registrar tu puntaje.");
+        document.getElementById("player-name").focus();
+        return;
+      }
+      playerName = inputVal;
+      shuffledQuestions = [...questions].sort(() => Math.random() - 0.5).slice(0, QUESTIONS_PER_GAME);
+      currentIndex = 0;
+      score = 0;
+      lives = 3;
+      startTime = Date.now();
+
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    // ===== CONTADOR DE 20 SEGUNDOS POR PREGUNTA =====
+    function startTimer() {
+      stopTimer();
+      deadline = Date.now() + TIME_PER_QUESTION * 1000;
+
+      // Llenar la barra al 100 % de golpe, sin animarla hacia atrás
+      const bar = document.getElementById("timer-bar");
+      bar.style.transition = "none";
+      updateTimer(TIME_PER_QUESTION * 1000);
+      void bar.offsetWidth;
+      bar.style.transition = "";
+
+      timerId = setInterval(tick, 200);
+    }
+
+    function stopTimer() {
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    function tick() {
+      const msLeft = Math.max(0, deadline - Date.now());
+      updateTimer(msLeft);
+      if (msLeft === 0) timeUp();
+    }
+
+    function updateTimer(msLeft) {
+      const secondsLeft = Math.ceil(msLeft / 1000);
+      const badge = document.getElementById("timer-text");
+      const bar = document.getElementById("timer-bar");
+
+      badge.textContent = `⏱️ ${secondsLeft}s`;
+      badge.classList.toggle("warning", secondsLeft <= 10 && secondsLeft > 5);
+      badge.classList.toggle("danger", secondsLeft <= 5);
+
+      bar.style.width = `${(msLeft / (TIME_PER_QUESTION * 1000)) * 100}%`;
+      bar.style.backgroundColor = secondsLeft <= 5 ? "var(--error)" : secondsLeft <= 10 ? "var(--warning)" : "";
+    }
+
+    function timeUp() {
+      if (answered) return;
+      answered = true;
+      stopTimer();
+      lives--;
+
+      const q = shuffledQuestions[currentIndex];
+      document.querySelectorAll(".option-btn").forEach(b => {
+        b.disabled = true;
+        if (b.textContent === q.answer) b.classList.add("correct");
+      });
+
+      finishQuestion(false, `⏰ ¡Se acabó el tiempo! — La respuesta correcta es "${q.answer}"`);
+    }
+
+    function renderQuestion() {
+      const q = shuffledQuestions[currentIndex];
+      document.getElementById("progress-text").textContent = `Pregunta ${currentIndex + 1} / ${shuffledQuestions.length}`;
+      document.getElementById("lives-text").textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+      document.getElementById("score-text").textContent = `Puntos: ${score}`;
+      document.getElementById("question-type").textContent = `Tema: ${q.type}`;
+      document.getElementById("sentence-text").textContent = q.sentence;
+
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.className = "feedback-panel";
+      document.getElementById("next-btn").classList.add("hidden");
+
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt, btn);
+        optionsContainer.appendChild(btn);
+      });
+
+      answered = false;
+      startTimer();
+    }
+
+    function checkAnswer(selected, btnElement) {
+      if (answered) return;
+      answered = true;
+      stopTimer();
+
+      const q = shuffledQuestions[currentIndex];
+      const allButtons = document.querySelectorAll(".option-btn");
+      allButtons.forEach(b => b.disabled = true);
+
+      if (selected === q.answer) {
+        score++;
+        btnElement.classList.add("correct");
+        finishQuestion(true, "✅ ¡Correcto!");
+      } else {
+        lives--;
+        btnElement.classList.add("wrong");
+        allButtons.forEach(b => {
+          if (b.textContent === q.answer) b.classList.add("correct");
+        });
+        finishQuestion(false, `❌ Incorrecto — La respuesta correcta es "${q.answer}"`);
+      }
+    }
+
+    // Muestra la explicación y el botón para seguir (respuesta, error o tiempo agotado)
+    function finishQuestion(isCorrect, title) {
+      const q = shuffledQuestions[currentIndex];
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.classList.add("show", isCorrect ? "ok" : "bad");
+      document.getElementById("feedback-title").textContent = title;
+      document.getElementById("feedback-explanation").textContent = q.explanation;
+
+      document.getElementById("lives-text").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(3 - Math.max(0, lives));
+      document.getElementById("score-text").textContent = `Puntos: ${score}`;
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = (lives <= 0 || currentIndex === shuffledQuestions.length - 1)
+        ? "Ver Resultados Finales"
+        : "Siguiente Pregunta →";
+    }
+
+    function nextQuestion() {
+      if (lives <= 0 || currentIndex >= shuffledQuestions.length - 1) {
+        showEndScreen();
+      } else {
+        currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    async function showEndScreen() {
+      stopTimer();
+      const elapsedSeconds = Math.round((Date.now() - startTime) / 1000);
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("end-screen").classList.remove("hidden");
+
+      document.getElementById("final-score").textContent = `${score} / ${shuffledQuestions.length}`;
+      const title = document.getElementById("end-title");
+      const msg = document.getElementById("end-message");
+
+      if (lives <= 0) {
+        title.textContent = `💀 ¡Sin vidas, ${playerName}!`;
+        msg.textContent = `Lograste ${score} puntos en ${elapsedSeconds} segundos.`;
+      } else if (score === shuffledQuestions.length) {
+        title.textContent = `🏆 ¡Puntaje Perfecto, ${playerName}!`;
+        msg.textContent = `Completaste todo en ${elapsedSeconds} segundos sin errores.`;
+      } else {
+        title.textContent = `🎉 ¡Buen trabajo, ${playerName}!`;
+        msg.textContent = `Terminaste en ${elapsedSeconds} segundos.`;
+      }
+
+      await saveScore(playerName, score, elapsedSeconds);
+    }
+
+    function resetToStart() {
+      stopTimer();
+      document.getElementById("end-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+      loadLeaderboard("start-leaderboard");
+    }
+  </script>
+</body>
+</html>
+
