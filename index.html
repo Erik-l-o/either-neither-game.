@@ -4,112 +4,312 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Desafío Either / Neither - Top 3 Global</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* Either = teal (una de dos), Neither = coral (ninguna de las dos).
+       Tarjetas gruesas con borde de tinta, como piezas de un juego de mesa. */
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --success: #22c55e;
-      --error: #ef4444;
-      --warning: #f59e0b;
-      --gold: #fbbf24;
-      --silver: #cbd5e1;
-      --bronze: #d97706;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --ink: #1e1b3a;
+      --paper: #ffffff;
+      --bg: #f1efff;
+      --dot: #d9d3ff;
+      --violet: #6c4cff;
+      --violet-dark: #5233e8;
+      --either: #10b3a3;
+      --either-soft: #d7f6f2;
+      --neither: #ff5c7a;
+      --neither-soft: #ffe3e8;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --no: #e11d48;
+      --no-soft: #ffe4e9;
+      --warn: #f59e0b;
+      --gold: #ffc53d;
+      --gold-soft: #fff4d1;
+      --muted: #5f5b85;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
+      font: 16px/1.55 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg) radial-gradient(circle, var(--dot) 1.5px, transparent 2px) 0 0 / 24px 24px;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 16px;
+      padding: 32px 16px;
     }
+
+    button, input { font: inherit; color: inherit; }
 
     .container {
-      background: var(--card);
       width: 100%;
-      max-width: 680px;
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      max-width: 720px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 0 10px 0 var(--ink);
+      padding: clamp(20px, 4vw, 34px);
     }
 
-    header {
+    .hidden { display: none !important; }
+
+    h1, h2, h3, .display { font-family: "Fredoka", "Nunito", system-ui, sans-serif; }
+
+    /* ---------- PANTALLA DE INICIO ---------- */
+    .eyebrow {
+      display: inline-block;
+      font: 800 12px/1 "Nunito", sans-serif;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--ink);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .logo {
+      font: 700 clamp(40px, 8.5vw, 66px)/1.02 "Fredoka", sans-serif;
+      letter-spacing: -0.01em;
+      margin: 12px 0 14px;
+    }
+
+    .logo .w-either, .logo .w-neither { text-shadow: 3px 3px 0 var(--ink); }
+    .logo .w-either { color: var(--either); }
+    .logo .w-neither { color: var(--neither); }
+    .logo .slash { color: var(--ink); opacity: 0.3; }
+
+    .intro { font-size: 17px; max-width: 56ch; }
+
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 4px;
+    }
+
+    .facts span {
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-weight: 800;
+      font-size: 14px;
+      background: var(--bg);
+    }
+
+    .leaderboard-box {
+      background: var(--gold-soft);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 16px 18px 18px;
+      margin: 22px 0;
+    }
+
+    .leaderboard-box h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .leaderboard-list { list-style: none; }
+
+    .leaderboard-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 12px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 14px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .leaderboard-item:last-child { margin-bottom: 0; }
+    .rank-1 { background: var(--gold); }
+    .rank-2 { background: #e9ebf5; }
+    .rank-3 { background: #ffe0c2; }
+    .leaderboard-item .pts { font: 600 17px/1 "Fredoka", sans-serif; white-space: nowrap; }
+
+    .input-group { margin: 0 0 22px; }
+
+    .input-group label {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: var(--paper);
+      font-size: 17px;
+      font-weight: 700;
+      outline: none;
+      transition: box-shadow 0.15s;
+    }
+
+    .input-group input::placeholder { color: #8f8cab; font-weight: 400; }
+    .input-group input:focus { box-shadow: 0 0 0 4px rgba(108, 76, 255, 0.3); }
+    .input-group input.invalid { border-color: var(--no); animation: shake 0.4s; }
+
+    .input-error {
+      color: var(--no);
+      font-weight: 800;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .tips h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tip {
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .tip.t-either { background: var(--either-soft); }
+    .tip.t-neither { background: var(--neither-soft); }
+
+    .tag {
+      display: inline-block;
+      font: 600 15px/1 "Fredoka", sans-serif;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      margin-bottom: 7px;
+    }
+
+    .t-either .tag { background: var(--either); }
+    .t-neither .tag { background: var(--neither); }
+
+    .btn-primary {
+      display: block;
+      width: 100%;
+      font: 600 20px/1 "Fredoka", sans-serif;
+      padding: 16px 24px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      background: var(--violet);
+      color: #fff;
+      box-shadow: 0 6px 0 var(--ink);
+      cursor: pointer;
+      margin-top: 22px;
+      transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--violet-dark); transform: translateY(-2px); box-shadow: 0 8px 0 var(--ink); }
+    .btn-primary:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+
+    button:focus-visible, input:focus-visible { outline: 4px solid var(--violet); outline-offset: 3px; }
+
+    /* ---------- PANTALLA DE JUEGO ---------- */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      margin-bottom: 12px;
     }
 
     .badge {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      padding: 6px 12px;
+      font: 600 15px/1 "Fredoka", sans-serif;
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 14px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.9rem;
     }
 
     .stats {
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-weight: 600;
-      font-size: 0.95rem;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .timer-badge {
-      background: rgba(56, 189, 248, 0.18);
-      color: var(--accent);
-      padding: 5px 12px;
-      border-radius: 8px;
-      font-weight: 800;
+      font: 600 17px/1 "Fredoka", sans-serif;
       font-variant-numeric: tabular-nums;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      transition: all 0.2s;
-    }
-
-    .timer-badge.warning {
-      background: rgba(245, 158, 11, 0.2);
-      color: var(--warning);
-      border-color: var(--warning);
-    }
-
-    .timer-badge.danger {
-      background: rgba(239, 68, 68, 0.25);
-      color: #fca5a5;
-      border-color: var(--error);
-      animation: pulse 0.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    /* Barra de tiempo visual */
-    .timer-bar-bg {
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.1);
+      border: 2.5px solid var(--ink);
       border-radius: 999px;
+      padding: 6px 12px;
+      background: var(--paper);
+      min-width: 78px;
+      text-align: center;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .timer-badge.warning { background: var(--warn); }
+    .timer-badge.danger { background: var(--no); color: #fff; animation: pulse 0.8s infinite; }
+
+    .lives { display: flex; gap: 3px; }
+    .lives svg { width: 26px; height: 24px; overflow: visible; }
+    .heart-full { fill: var(--neither); stroke: var(--ink); stroke-width: 2; }
+    .heart-empty { fill: var(--paper); stroke: var(--ink); stroke-width: 2; opacity: 0.35; }
+    .lives .break { animation: heartbreak 0.7s; transform-origin: center; transform-box: fill-box; }
+
+    .score-pill {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 13px;
+      background: var(--gold);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .score-pill b { font: 600 20px/1 "Fredoka", sans-serif; font-variant-numeric: tabular-nums; }
+
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .dot.ok { background: var(--ok); }
+    .dot.bad { background: var(--no); }
+    .dot.now { background: var(--violet); transform: scale(1.25); }
+
+    .timer-bar-bg {
+      height: 14px;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      background: var(--paper);
       overflow: hidden;
       margin-bottom: 18px;
     }
@@ -117,230 +317,200 @@
     .timer-bar-fill {
       height: 100%;
       width: 100%;
-      background: var(--accent);
+      background: var(--either);
       transition: width 0.2s linear, background-color 0.3s;
     }
 
-    h1 {
-      font-size: 1.65rem;
-      margin-bottom: 10px;
-      color: var(--accent);
+    .timer-bar-fill.warning { background: var(--warn); }
+    .timer-bar-fill.danger { background: var(--no); }
+
+    .question-box {
+      background: var(--bg);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 18px 22px 24px;
+      margin-bottom: 18px;
     }
 
-    p {
-      line-height: 1.6;
-      color: #e2e8f0;
+    .question-box.shake { animation: shake 0.45s; }
+
+    .context-hint {
+      display: inline-block;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-weight: 800;
+      font-size: 13px;
       margin-bottom: 14px;
     }
 
-    /* TOP 3 LEADERBOARD */
-    .leaderboard-box {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 12px;
-      padding: 16px;
-      margin: 16px 0;
-    }
-
-    .leaderboard-box h3 {
-      color: var(--gold);
-      font-size: 1.05rem;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .leaderboard-list {
-      list-style: none;
-    }
-
-    .leaderboard-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      margin-bottom: 6px;
-      font-size: 0.95rem;
-    }
-
-    .leaderboard-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .rank-1 { border-left: 4px solid var(--gold); font-weight: 700; }
-    .rank-2 { border-left: 4px solid var(--silver); }
-    .rank-3 { border-left: 4px solid var(--bronze); }
-
-    .input-group {
-      margin: 16px 0;
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .input-group input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: #0f172a;
-      color: #fff;
-      font-size: 1rem;
-      outline: none;
-    }
-
-    .input-group input:focus {
-      border-color: var(--accent);
-    }
-
-    .tips-box {
-      background: rgba(15, 23, 42, 0.7);
-      border-left: 4px solid var(--accent);
-      padding: 14px;
-      border-radius: 8px;
-      margin: 14px 0;
-    }
-
-    .tips-box h3 {
-      font-size: 1rem;
-      margin-bottom: 8px;
-      color: var(--accent);
-    }
-
-    .tips-box ul {
-      padding-left: 20px;
-      color: #cbd5e1;
-      font-size: 0.9rem;
-      line-height: 1.5;
-    }
-
-    .tips-box li {
-      margin-bottom: 6px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      padding: 14px 24px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      border-radius: 10px;
-      cursor: pointer;
-      width: 100%;
-      transition: transform 0.1s, background 0.2s;
-      margin-top: 8px;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      color: #fff;
-    }
-
-    .question-box {
-      background: rgba(15, 23, 42, 0.6);
-      padding: 22px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .context-hint {
-      font-size: 0.85rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
-    }
-
     .sentence {
-      font-size: 1.25rem;
+      font: 500 clamp(21px, 3.8vw, 28px)/1.45 "Fredoka", sans-serif;
+      text-wrap: balance;
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 3.6em;
+      border-bottom: 4px dashed var(--ink);
+      text-align: center;
+      margin: 0 0.1em;
+      padding: 0 0.2em;
+      line-height: 1.15;
+    }
+
+    .blank.filled {
+      border-bottom: 4px solid var(--ok);
+      background: var(--ok-soft);
+      color: #0f6b31;
+      border-radius: 8px 8px 0 0;
       font-weight: 600;
-      color: #fff;
+      animation: pop 0.35s;
     }
 
     .options-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    @media (max-width: 500px) {
-      .options-grid {
-        grid-template-columns: 1fr;
-      }
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
     }
 
     .option-btn {
-      background: #334155;
-      color: var(--text);
-      border: 2px solid transparent;
-      padding: 14px 16px;
-      border-radius: 10px;
-      font-size: 1.05rem;
-      font-weight: 600;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font: 600 20px/1.15 "Fredoka", sans-serif;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 14px;
+      min-height: 64px;
+      box-shadow: 0 5px 0 var(--ink);
       cursor: pointer;
-      transition: all 0.15s;
+      transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
     }
 
-    .option-btn:hover:not(:disabled) {
-      background: #475569;
-      border-color: var(--accent);
+    .option-btn .key {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font: 600 16px/1 "Fredoka", sans-serif;
+      background: var(--bg);
     }
 
-    .option-btn.correct {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: var(--success);
-      color: #86efac;
+    .option-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink); background: #faf9ff; }
+    .option-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+
+    .option-btn:disabled { cursor: default; transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+    .option-btn:disabled:not(.correct):not(.wrong) { opacity: 0.45; }
+
+    .option-btn.correct { background: var(--ok); color: #fff; animation: pop 0.35s; }
+    .option-btn.wrong { background: var(--no); color: #fff; }
+    .option-btn.correct .key, .option-btn.wrong .key { background: var(--paper); color: var(--ink); }
+
+    .option-btn.correct::after, .option-btn.wrong::after {
+      position: absolute;
+      top: -13px;
+      right: -11px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font: 700 17px/1 "Nunito", sans-serif;
     }
 
-    .option-btn.wrong {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--error);
-      color: #fca5a5;
-    }
-
-    .option-btn:disabled {
-      cursor: default;
-      opacity: 0.9;
-    }
+    .option-btn.correct::after { content: "✓"; color: var(--ok); }
+    .option-btn.wrong::after { content: "✗"; color: var(--no); }
 
     .feedback-panel {
       display: none;
-      padding: 16px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      font-size: 0.95rem;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-top: 18px;
       line-height: 1.5;
     }
 
-    .feedback-panel.show { display: block; }
-    .feedback-panel.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid var(--success); }
-    .feedback-panel.bad { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--error); }
+    .feedback-panel.show { display: block; animation: rise 0.3s ease-out; }
+    .feedback-panel.ok { background: var(--ok-soft); border-color: var(--ok); }
+    .feedback-panel.bad { background: var(--no-soft); border-color: var(--no); }
 
     .feedback-title {
-      font-weight: 700;
-      margin-bottom: 6px;
-      font-size: 1.02rem;
+      font: 600 19px/1.3 "Fredoka", sans-serif;
+      margin-bottom: 4px;
     }
 
-    .hidden { display: none; }
+    .keys-hint {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .keys-hint kbd {
+      font: 800 12px/1 "Nunito", sans-serif;
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      padding: 1px 5px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    /* ---------- PANTALLA FINAL ---------- */
+    .end-head { text-align: center; }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stars svg { width: 54px; height: 54px; fill: var(--bg); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+    .stars .lit { fill: var(--gold); animation: pop 0.5s both; }
+
+    #end-title { font-size: clamp(26px, 5vw, 34px); font-weight: 600; line-height: 1.15; }
 
     .score-big {
-      font-size: 2.8rem;
-      font-weight: 800;
-      color: var(--accent);
-      text-align: center;
-      margin: 12px 0;
+      font: 700 clamp(60px, 13vw, 88px)/1 "Fredoka", sans-serif;
+      color: var(--violet);
+      text-shadow: 4px 4px 0 var(--ink);
+      margin: 14px 0 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #end-message { font-size: 17px; font-weight: 700; }
+
+    /* ---------- ANIMACIONES ---------- */
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    @keyframes pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes heartbreak { 0% { transform: scale(1); } 35% { transform: scale(1.5) rotate(-14deg); } 100% { transform: scale(1); } }
+
+    @media (max-width: 560px) {
+      body { padding: 16px 10px; align-items: flex-start; }
+      .container { border-radius: 22px; box-shadow: 0 7px 0 var(--ink); }
+      .tips-grid { grid-template-columns: 1fr; }
+      .options-grid { gap: 10px; }
+      .option-btn { font-size: 18px; padding: 10px; gap: 8px; min-height: 58px; }
+      .option-btn .key { width: 28px; height: 28px; font-size: 14px; }
+      .keys-hint { display: none; }
+      .lives svg { width: 22px; height: 20px; }
+      .timer-badge { min-width: 66px; font-size: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -348,12 +518,18 @@
   <div class="container">
     <!-- PANTALLA DE INICIO -->
     <div id="start-screen">
-      <h1>Either / Neither: Desafío Gramatical</h1>
-      <p>Pon a prueba tu dominio de <strong>either</strong>, <strong>neither</strong>, <strong>either... or</strong> y <strong>neither... nor</strong>. Tienes <strong>20 segundos</strong> por pregunta.</p>
+      <span class="eyebrow">Desafío gramatical</span>
+      <h1 class="logo"><span class="w-either">Either</span> <span class="slash">/</span> <span class="w-neither">Neither</span></h1>
+      <p class="intro">Pon a prueba tu dominio de <strong>either</strong>, <strong>neither</strong>, <strong>either... or</strong> y <strong>neither... nor</strong>.</p>
+      <div class="facts">
+        <span>📝 15 preguntas</span>
+        <span>❤️ 3 vidas</span>
+        <span>⏱️ 20 segundos por pregunta</span>
+      </div>
 
       <!-- TABLA TOP 3 VISIBLE AL ENTRAR -->
       <div class="leaderboard-box">
-        <h3>🏆 Top 3 Mejores Puntajes</h3>
+        <h3>🏆 Top 3 mejores puntajes</h3>
         <ul class="leaderboard-list" id="start-leaderboard">
           <li class="leaderboard-item">Cargando puntajes...</li>
         </ul>
@@ -361,66 +537,85 @@
 
       <div class="input-group">
         <label for="player-name">Escribe tu nombre para entrar al ranking:</label>
-        <input type="text" id="player-name" placeholder="Ej. Erik López" maxlength="25" />
+        <input type="text" id="player-name" placeholder="Ej. Erik López" maxlength="25" autocomplete="nickname" />
+        <div class="input-error hidden" id="name-error">Escribe tu nombre antes de comenzar para registrar tu puntaje.</div>
       </div>
 
-      <div class="tips-box">
+      <div class="tips">
         <h3>💡 Consejos rápidos antes de empezar</h3>
-        <ul>
-          <li><strong>Either:</strong> Dos opciones positivas (<em>"Take either bus"</em>) o al final de frases negativas para decir "tampoco" (<em>"I don't know either"</em>).</li>
-          <li><strong>Neither:</strong> Significado negativo por sí solo. <strong>Nunca</strong> lo uses con <em>not / don't</em> (evita la doble negación).</li>
-          <li><strong>Either... or:</strong> Opciones alternativas (<em>"Either you call or I will"</em>).</li>
-          <li><strong>Neither... nor:</strong> Niega ambas cosas (<em>"Neither Juan nor Pedro came"</em>).</li>
-        </ul>
+        <div class="tips-grid">
+          <div class="tip t-either">
+            <span class="tag">either</span>
+            <p>Dos opciones positivas (<em>"Take either bus"</em>) o al final de frases negativas para decir "tampoco" (<em>"I don't know either"</em>).</p>
+          </div>
+          <div class="tip t-neither">
+            <span class="tag">neither</span>
+            <p>Significado negativo por sí solo. <strong>Nunca</strong> lo uses con <em>not / don't</em> (evita la doble negación).</p>
+          </div>
+          <div class="tip t-either">
+            <span class="tag">either... or</span>
+            <p>Opciones alternativas (<em>"Either you call or I will"</em>).</p>
+          </div>
+          <div class="tip t-neither">
+            <span class="tag">neither... nor</span>
+            <p>Niega ambas cosas (<em>"Neither Juan nor Pedro came"</em>).</p>
+          </div>
+        </div>
       </div>
 
-      <button class="btn-primary" onclick="startGame()">Comenzar Juego</button>
+      <button class="btn-primary" onclick="startGame()">Comenzar juego</button>
     </div>
 
     <!-- PANTALLA DE JUEGO -->
     <div id="game-screen" class="hidden">
-      <header>
+      <header class="hud">
         <span class="badge" id="progress-text">Pregunta 1 / 15</span>
         <div class="stats">
           <span class="timer-badge" id="timer-text">⏱️ 20s</span>
-          <span id="lives-text">❤️❤️❤️</span>
-          <span id="score-text">Puntos: 0</span>
+          <span class="lives" id="lives-text" role="img" aria-label="3 de 3 vidas"></span>
+          <span class="score-pill">Puntos <b id="score-text">0</b></span>
         </div>
       </header>
+
+      <div class="dots" id="progress-dots" aria-hidden="true"></div>
 
       <div class="timer-bar-bg">
         <div class="timer-bar-fill" id="timer-bar"></div>
       </div>
 
-      <div class="question-box">
+      <div class="question-box" id="question-box">
         <div class="context-hint" id="question-type">Completa la oración</div>
         <div class="sentence" id="sentence-text"></div>
       </div>
 
       <div class="options-grid" id="options-container"></div>
 
-      <div class="feedback-panel" id="feedback-box">
+      <div class="feedback-panel" id="feedback-box" role="status">
         <div class="feedback-title" id="feedback-title"></div>
         <div id="feedback-explanation"></div>
       </div>
 
-      <button class="btn-primary hidden" id="next-btn" onclick="nextQuestion()">Siguiente Pregunta →</button>
+      <button class="btn-primary hidden" id="next-btn" onclick="nextQuestion()">Siguiente pregunta →</button>
+      <p class="keys-hint">Con teclado: <kbd>A</kbd>–<kbd>D</kbd> o <kbd>1</kbd>–<kbd>4</kbd> para responder y <kbd>Enter</kbd> para seguir.</p>
     </div>
 
     <!-- PANTALLA FINAL -->
     <div id="end-screen" class="hidden">
-      <h1 id="end-title">¡Juego Terminado!</h1>
-      <div class="score-big" id="final-score">0 / 15</div>
-      <p id="end-message" style="text-align: center;"></p>
+      <div class="end-head">
+        <div class="stars" id="end-stars" role="img"></div>
+        <h1 id="end-title">¡Juego terminado!</h1>
+        <div class="score-big" id="final-score">0 / 15</div>
+        <p id="end-message"></p>
+      </div>
 
       <div class="leaderboard-box">
-        <h3>🏆 Top 3 Actualizado</h3>
+        <h3>🏆 Top 3 actualizado</h3>
         <ul class="leaderboard-list" id="end-leaderboard">
           <li class="leaderboard-item">Guardando tu puntaje...</li>
         </ul>
       </div>
 
-      <button class="btn-primary" onclick="resetToStart()">Volver al Inicio</button>
+      <button class="btn-primary" onclick="resetToStart()">Volver al inicio</button>
     </div>
   </div>
 
@@ -611,13 +806,18 @@
 
     const QUESTIONS_PER_GAME = 15;
     const TIME_PER_QUESTION = 20;
+    const MAX_LIVES = 3;
+    const KEYS = ["A", "B", "C", "D"];
+    const HEART = "M12 21C5 15.5 2 12 2 8.2 2 5.3 4.3 3 7.1 3c1.9 0 3.6 1 4.9 2.7C13.3 4 15 3 16.9 3 19.7 3 22 5.3 22 8.2 22 12 19 15.5 12 21z";
+    const STAR = "M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4L2.8 9.3l6.4-.8z";
 
     let shuffledQuestions = [];
     let currentIndex = 0;
     let score = 0;
-    let lives = 3;
+    let lives = MAX_LIVES;
     let playerName = "Anónimo";
     let startTime = 0;
+    let results = [];
 
     // Contador de tiempo por pregunta
     let timerId = null;
@@ -627,7 +827,26 @@
     // Cargar Top 3 al abrir la página
     window.addEventListener("DOMContentLoaded", () => {
       loadLeaderboard("start-leaderboard");
+
+      const nameInput = document.getElementById("player-name");
+      nameInput.addEventListener("input", () => {
+        document.getElementById("name-error").classList.add("hidden");
+        nameInput.classList.remove("invalid");
+      });
+      nameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") startGame();
+      });
     });
+
+    // Revuelve una lista al azar (Fisher-Yates) sin cambiar la original
+    function shuffle(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
     async function loadLeaderboard(elementId) {
       const listEl = document.getElementById(elementId);
@@ -658,7 +877,7 @@
         listEl.innerHTML = top3.map((entry, idx) => `
           <li class="leaderboard-item rank-${idx + 1}">
             <span>${medals[idx]} ${escapeHtml(entry.name)}</span>
-            <span><strong>${entry.score} / ${QUESTIONS_PER_GAME}</strong> pts (${entry.time}s)</span>
+            <span class="pts">${Number(entry.score)} / ${QUESTIONS_PER_GAME} · ${Number(entry.time)}s</span>
           </li>
         `).join("");
       } catch (err) {
@@ -692,24 +911,37 @@
       return div.innerHTML;
     }
 
+    function showScreen(id) {
+      ["start-screen", "game-screen", "end-screen"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+      window.scrollTo({ top: 0 });
+    }
+
     function startGame() {
-      const inputVal = document.getElementById("player-name").value.trim();
+      const input = document.getElementById("player-name");
+      const inputVal = input.value.trim();
       if (!inputVal) {
-        alert("Por favor escribe tu nombre antes de comenzar para registrar tu puntaje.");
-        document.getElementById("player-name").focus();
+        document.getElementById("name-error").classList.remove("hidden");
+        input.classList.remove("invalid");
+        void input.offsetWidth;
+        input.classList.add("invalid");
+        input.focus();
         return;
       }
       playerName = inputVal;
-      shuffledQuestions = [...questions].sort(() => Math.random() - 0.5).slice(0, QUESTIONS_PER_GAME);
+
+      // Preguntas al azar y, en cada una, las opciones también revueltas
+      shuffledQuestions = shuffle(questions)
+        .slice(0, QUESTIONS_PER_GAME)
+        .map(q => ({ ...q, options: shuffle(q.options) }));
       currentIndex = 0;
       score = 0;
-      lives = 3;
+      lives = MAX_LIVES;
+      results = [];
       startTime = Date.now();
 
-      document.getElementById("start-screen").classList.add("hidden");
-      document.getElementById("end-screen").classList.add("hidden");
-      document.getElementById("game-screen").classList.remove("hidden");
-
+      showScreen("game-screen");
       renderQuestion();
     }
 
@@ -743,13 +975,16 @@
       const secondsLeft = Math.ceil(msLeft / 1000);
       const badge = document.getElementById("timer-text");
       const bar = document.getElementById("timer-bar");
+      const warning = secondsLeft <= 10 && secondsLeft > 5;
+      const danger = secondsLeft <= 5;
 
       badge.textContent = `⏱️ ${secondsLeft}s`;
-      badge.classList.toggle("warning", secondsLeft <= 10 && secondsLeft > 5);
-      badge.classList.toggle("danger", secondsLeft <= 5);
+      badge.classList.toggle("warning", warning);
+      badge.classList.toggle("danger", danger);
 
       bar.style.width = `${(msLeft / (TIME_PER_QUESTION * 1000)) * 100}%`;
-      bar.style.backgroundColor = secondsLeft <= 5 ? "var(--error)" : secondsLeft <= 10 ? "var(--warning)" : "";
+      bar.classList.toggle("warning", warning);
+      bar.classList.toggle("danger", danger);
     }
 
     function timeUp() {
@@ -757,23 +992,58 @@
       answered = true;
       stopTimer();
       lives--;
+      results[currentIndex] = false;
 
       const q = shuffledQuestions[currentIndex];
       document.querySelectorAll(".option-btn").forEach(b => {
         b.disabled = true;
-        if (b.textContent === q.answer) b.classList.add("correct");
+        if (b.dataset.value === q.answer) b.classList.add("correct");
       });
 
-      finishQuestion(false, `⏰ ¡Se acabó el tiempo! — La respuesta correcta es "${q.answer}"`);
+      finishQuestion(false, `⏰ ¡Se acabó el tiempo! La respuesta correcta es "${q.answer}"`);
+    }
+
+    // ===== DIBUJAR LA PANTALLA DE JUEGO =====
+    function renderSentence(sentence, fill) {
+      const el = document.getElementById("sentence-text");
+      el.textContent = "";
+      const parts = sentence.split(/_{3,}/);
+      parts.forEach((part, i) => {
+        el.append(part);
+        if (i < parts.length - 1) {
+          const blank = document.createElement("span");
+          blank.className = fill ? "blank filled" : "blank";
+          blank.textContent = fill || " ";
+          el.append(blank);
+        }
+      });
+    }
+
+    function renderLives(justLost) {
+      const el = document.getElementById("lives-text");
+      const left = Math.max(0, lives);
+      el.innerHTML = Array.from({ length: MAX_LIVES }, (_, i) =>
+        `<svg viewBox="0 0 24 24" class="${i < left ? "heart-full" : "heart-empty"}${justLost && i === left ? " break" : ""}"><path d="${HEART}"/></svg>`
+      ).join("");
+      el.setAttribute("aria-label", `${left} de ${MAX_LIVES} vidas`);
+    }
+
+    function renderDots() {
+      document.getElementById("progress-dots").innerHTML = shuffledQuestions.map((_, i) => {
+        const r = results[i];
+        const cls = r === true ? " ok" : r === false ? " bad" : i === currentIndex ? " now" : "";
+        return `<span class="dot${cls}"></span>`;
+      }).join("");
     }
 
     function renderQuestion() {
       const q = shuffledQuestions[currentIndex];
       document.getElementById("progress-text").textContent = `Pregunta ${currentIndex + 1} / ${shuffledQuestions.length}`;
-      document.getElementById("lives-text").textContent = "❤️".repeat(lives) + "🖤".repeat(3 - lives);
-      document.getElementById("score-text").textContent = `Puntos: ${score}`;
+      document.getElementById("score-text").textContent = score;
       document.getElementById("question-type").textContent = `Tema: ${q.type}`;
-      document.getElementById("sentence-text").textContent = q.sentence;
+      renderLives(false);
+      renderDots();
+      renderSentence(q.sentence, null);
 
       const feedbackBox = document.getElementById("feedback-box");
       feedbackBox.className = "feedback-panel";
@@ -782,10 +1052,18 @@
       const optionsContainer = document.getElementById("options-container");
       optionsContainer.innerHTML = "";
 
-      q.options.forEach(opt => {
+      q.options.forEach((opt, i) => {
         const btn = document.createElement("button");
         btn.className = "option-btn";
-        btn.textContent = opt;
+        btn.dataset.value = opt;
+
+        const key = document.createElement("span");
+        key.className = "key";
+        key.textContent = KEYS[i];
+        const label = document.createElement("span");
+        label.textContent = opt;
+
+        btn.append(key, label);
         btn.onclick = () => checkAnswer(opt, btn);
         optionsContainer.appendChild(btn);
       });
@@ -805,37 +1083,52 @@
 
       if (selected === q.answer) {
         score++;
+        results[currentIndex] = true;
         btnElement.classList.add("correct");
         finishQuestion(true, "✅ ¡Correcto!");
       } else {
         lives--;
+        results[currentIndex] = false;
         btnElement.classList.add("wrong");
         allButtons.forEach(b => {
-          if (b.textContent === q.answer) b.classList.add("correct");
+          if (b.dataset.value === q.answer) b.classList.add("correct");
         });
-        finishQuestion(false, `❌ Incorrecto — La respuesta correcta es "${q.answer}"`);
+        finishQuestion(false, `❌ Incorrecto. La respuesta correcta es "${q.answer}"`);
       }
     }
 
-    // Muestra la explicación y el botón para seguir (respuesta, error o tiempo agotado)
+    // Muestra la explicación y el botón para seguir (acierto, error o tiempo agotado)
     function finishQuestion(isCorrect, title) {
       const q = shuffledQuestions[currentIndex];
+      renderSentence(q.sentence, q.answer);
+
       const feedbackBox = document.getElementById("feedback-box");
       feedbackBox.classList.add("show", isCorrect ? "ok" : "bad");
       document.getElementById("feedback-title").textContent = title;
       document.getElementById("feedback-explanation").textContent = q.explanation;
 
-      document.getElementById("lives-text").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(3 - Math.max(0, lives));
-      document.getElementById("score-text").textContent = `Puntos: ${score}`;
+      document.getElementById("score-text").textContent = score;
+      renderLives(!isCorrect);
+      renderDots();
+
+      if (!isCorrect) {
+        const box = document.getElementById("question-box");
+        box.classList.remove("shake");
+        void box.offsetWidth;
+        box.classList.add("shake");
+      }
 
       const nextBtn = document.getElementById("next-btn");
       nextBtn.classList.remove("hidden");
       nextBtn.textContent = (lives <= 0 || currentIndex === shuffledQuestions.length - 1)
-        ? "Ver Resultados Finales"
-        : "Siguiente Pregunta →";
+        ? "Ver resultados finales"
+        : "Siguiente pregunta →";
+      nextBtn.focus({ preventScroll: true });
+      nextBtn.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
     function nextQuestion() {
+      if (!answered) return;
       if (lives <= 0 || currentIndex >= shuffledQuestions.length - 1) {
         showEndScreen();
       } else {
@@ -844,21 +1137,52 @@
       }
     }
 
+    // Teclado: A-D o 1-4 para responder, Enter para seguir
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.getElementById("game-screen").classList.contains("hidden")) return;
+
+      if (e.key === "Enter") {
+        if (e.target.closest && e.target.closest("button")) return; // el botón ya hace su clic
+        if (answered) {
+          e.preventDefault();
+          nextQuestion();
+        }
+        return;
+      }
+
+      if (answered) return;
+      let idx = KEYS.indexOf(e.key.toUpperCase());
+      if (idx < 0 && /^[1-4]$/.test(e.key)) idx = Number(e.key) - 1;
+      const btn = document.querySelectorAll(".option-btn")[idx];
+      if (btn) btn.click();
+    });
+
     async function showEndScreen() {
       stopTimer();
       const elapsedSeconds = Math.round((Date.now() - startTime) / 1000);
-      document.getElementById("game-screen").classList.add("hidden");
-      document.getElementById("end-screen").classList.remove("hidden");
+      showScreen("end-screen");
 
-      document.getElementById("final-score").textContent = `${score} / ${shuffledQuestions.length}`;
+      const total = shuffledQuestions.length;
+      document.getElementById("final-score").textContent = `${score} / ${total}`;
+      document.getElementById("end-leaderboard").innerHTML = `<li class="leaderboard-item">Guardando tu puntaje...</li>`;
+
+      const ratio = score / total;
+      const stars = ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : ratio >= 0.4 ? 1 : 0;
+      const starsEl = document.getElementById("end-stars");
+      starsEl.innerHTML = [0, 1, 2].map(i =>
+        `<svg viewBox="0 0 24 24" class="${i < stars ? "lit" : ""}" style="animation-delay:${0.2 + i * 0.2}s"><path d="${STAR}"/></svg>`
+      ).join("");
+      starsEl.setAttribute("aria-label", `${stars} de 3 estrellas`);
+
       const title = document.getElementById("end-title");
       const msg = document.getElementById("end-message");
 
       if (lives <= 0) {
         title.textContent = `💀 ¡Sin vidas, ${playerName}!`;
         msg.textContent = `Lograste ${score} puntos en ${elapsedSeconds} segundos.`;
-      } else if (score === shuffledQuestions.length) {
-        title.textContent = `🏆 ¡Puntaje Perfecto, ${playerName}!`;
+      } else if (score === total) {
+        title.textContent = `🏆 ¡Puntaje perfecto, ${playerName}!`;
         msg.textContent = `Completaste todo en ${elapsedSeconds} segundos sin errores.`;
       } else {
         title.textContent = `🎉 ¡Buen trabajo, ${playerName}!`;
@@ -870,11 +1194,9 @@
 
     function resetToStart() {
       stopTimer();
-      document.getElementById("end-screen").classList.add("hidden");
-      document.getElementById("start-screen").classList.remove("hidden");
+      showScreen("start-screen");
       loadLeaderboard("start-leaderboard");
     }
   </script>
 </body>
 </html>
-
